@@ -77,7 +77,6 @@ export const authorizeSpotifyUser = async (code: string) => {
 
     const tokenResponse: CallbackResponse = await response.json();
     if (tokenResponse.access_token) {
-      console.log("ACCESS TOKEN", tokenResponse.access_token)
       Cookies.set("accessToken", tokenResponse.access_token);
     }
     return true;

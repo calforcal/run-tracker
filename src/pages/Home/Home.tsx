@@ -1,12 +1,16 @@
-import { Link } from "react-router-dom";
+import type { MouseEvent } from "react";
 import styles from "./Home.module.css";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { startOAuth, type StravaMode } from "../../utils/oauthState";
 
-const url =
-  "http://www.strava.com/oauth/authorize?client_id=161522&response_type=code&redirect_uri=http://127.0.0.1:5173/auth/callback&approval_prompt=auto&scope=read,activity:read_all&state=login";
+const stravaAuthorizeUrl =
+  "http://www.strava.com/oauth/authorize?client_id=161522&response_type=code&redirect_uri=http://127.0.0.1:5173/auth/callback&approval_prompt=auto&scope=read,activity:read_all";
 
-const registerUrl =
-  "http://www.strava.com/oauth/authorize?client_id=161522&response_type=code&redirect_uri=http://127.0.0.1:5173/auth/callback&approval_prompt=auto&scope=read,activity:read_all&state=register";
+const handleStravaClick =
+  (mode: StravaMode) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    startOAuth("strava", stravaAuthorizeUrl, mode);
+  };
 
 export default function Home() {
   return (
@@ -14,15 +18,23 @@ export default function Home() {
       <h1 className={styles.headline}>Run Tracker</h1>
       <div className={styles.linksContainer}>
         <div className={styles.linkContainer}>
-          <Link className={styles.link} to={url}>
+          <a
+            className={styles.link}
+            href={stravaAuthorizeUrl}
+            onClick={handleStravaClick("login")}
+          >
             Login
-          </Link>
+          </a>
           <ChevronRightIcon className={styles.chevron} />
         </div>
         <div className={styles.linkContainer}>
-          <Link className={styles.link} to={registerUrl}>
+          <a
+            className={styles.link}
+            href={stravaAuthorizeUrl}
+            onClick={handleStravaClick("register")}
+          >
             Register
-          </Link>
+          </a>
           <ChevronRightIcon className={styles.chevron} />
         </div>
       </div>

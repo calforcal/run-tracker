@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { authorizeStravaUser, login } from "../../../apis/auth";
 import { LoadingSpinner } from "../../../components/LoadingSpinner";
 import { ErrorMessage } from "../../../components/ErrorMessage";
+import { consumeOAuthState } from "../../../utils/oauthState";
 
 export default function Callback() {
   const navigate = useNavigate();
@@ -11,7 +12,7 @@ export default function Callback() {
   const [loading, setLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const code = searchParams.get("code");
-  const state = searchParams.get("state") || "register";
+  const state = searchParams.get("state");
 
   useEffect(() => {
     // Guard against double execution
@@ -21,14 +22,21 @@ export default function Callback() {
 
     exchangedRef.current = true;
 
+    const stored = consumeOAuthState("strava", state);
+    if (!stored) {
+      console.error("Auth error: OAuth state missing or mismatched");
+      setIsError(true);
+      return;
+    }
+
     const handleUserAuth = async () => {
       setLoading(true);
 
       try {
         let token = "";
-        if (state === "login") {
+        if (stored.mode === "login") {
           token = await login(code);
-        } else if (state === "register") {
+        } else {
           token = await authorizeStravaUser(code);
         }
 
